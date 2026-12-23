@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Abrir WhatsApp</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f3f5f2;color:#1c2422;font:18px/1.45 system-ui,sans-serif;text-align:center}
+main{padding:24px;max-width:420px}
+a{display:block;padding:20px;border-radius:14px;background:#0f766e;color:#fff;font-weight:700;font-size:1.2rem;text-decoration:none}
+a[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<p id="txt">Volvé al panel y tocá de nuevo el botón de WhatsApp.</p>
+<a id="ir" hidden></a>
+</main>
+<script>
+/* Abre un chat en el WhatsApp que se le pide. Los datos llegan después del # y por eso nunca salen del celular.
+   Uso: #a=comun|business&n=NUMERO&t=TEXTO */
+(function () {
+  var APP = { comun: ['com.whatsapp', 'WhatsApp común'], business: ['com.whatsapp.w4b', 'WhatsApp Business'] };
+  var p = new URLSearchParams(location.hash.slice(1));
+  var a = p.get('a'), n = p.get('n') || '', t = p.get('t') || '';
+  if (!Object.prototype.hasOwnProperty.call(APP, a) || !/^\d{8,15}$/.test(n)) return;
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  var q = 'phone=' + n + (t ? '&text=' + encodeURIComponent(t) : '');
+  var link = /Android/i.test(navigator.userAgent)
+    ? 'intent://send?' + q + '#Intent;scheme=whatsapp;package=' + APP[a][0] + ';end'
+    : 'https://api.whatsapp.com/send?' + q;
+  var b = document.getElementById('ir');
+  b.href = link; b.textContent = 'Abrir ' + APP[a][1]; b.hidden = false;
+  document.getElementById('txt').textContent = 'Si no se abre solo, tocá el botón:';
+  setTimeout(function () { location.href = link; }, 150);
+})();
+</script>
+</body>
+</html>
